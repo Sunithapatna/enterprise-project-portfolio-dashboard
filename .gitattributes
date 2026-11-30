@@ -1,0 +1,14 @@
+# GitHub language statistics (Linguist)
+# model/power_query.m is Power Query M, not MATLAB: Linguist matches the .m extension to MATLAB/Objective-C.
+# Linguist has no Power Query language, so the file is excluded from the language bar rather than mislabelled.
+*.m linguist-detectable=false
+# TMDL and DAX are not recognised by Linguist; keep them out of detection explicitly so they are never guessed.
+*.tmdl linguist-detectable=false
+*.dax linguist-detectable=false
+# The browser demo is hand-written application code, not documentation; its data file is generated.
+docs/demo/demo.js linguist-documentation=false
+docs/demo/data.js linguist-generated=true
+# Generated Power BI report definition and generated reference docs
+powerbi/** linguist-generated=true
+docs/dax_measures.md linguist-generated=true
+docs/power_query.md linguist-generated=true
