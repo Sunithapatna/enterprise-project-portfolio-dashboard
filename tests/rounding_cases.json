@@ -1,0 +1,17 @@
+{
+  "policy": "Round to 2 decimals, half away from zero, then label: above 1.00, exactly 1.00, below 1.00. Blank or non-finite values are not available.",
+  "cases": [
+    {"value": 0.9767,   "rounded": 0.98, "CPI": "over budget",  "SPI": "behind schedule"},
+    {"value": 0.99499,  "rounded": 0.99, "CPI": "over budget",  "SPI": "behind schedule"},
+    {"value": 0.995,    "rounded": 1.0,  "CPI": "on budget",    "SPI": "on schedule"},
+    {"value": 0.999999, "rounded": 1.0,  "CPI": "on budget",    "SPI": "on schedule"},
+    {"value": 1,        "rounded": 1.0,  "CPI": "on budget",    "SPI": "on schedule"},
+    {"value": 1.004999, "rounded": 1.0,  "CPI": "on budget",    "SPI": "on schedule"},
+    {"value": 1.005,    "rounded": 1.01, "CPI": "under budget", "SPI": "ahead of schedule"},
+    {"value": 1.2345,   "rounded": 1.23, "CPI": "under budget", "SPI": "ahead of schedule"},
+    {"value": 0,        "rounded": 0.0,  "CPI": "over budget",  "SPI": "behind schedule"},
+    {"value": null,     "rounded": null, "CPI": "not available", "SPI": "not available"},
+    {"value": "inf",    "rounded": null, "CPI": "not available", "SPI": "not available"},
+    {"value": "nan",    "rounded": null, "CPI": "not available", "SPI": "not available"}
+  ]
+}

@@ -102,6 +102,22 @@ def main():
         "",
         "**Estimate at completion is calculated per project, then summed**, because each project has its own CPI.",
         "",
+        "**Rounding and status labels.** CPI and SPI are shown to two decimals (format `0.00`). Wherever a ratio is described in words "
+        "(the browser demo's card labels, the case study and the training material), it is first rounded to two decimals, half away from zero, "
+        "and then labelled from the rounded value, so a displayed number and its label can never disagree:",
+        "",
+        "| Rounded value | SPI | CPI |",
+        "|---|---|---|",
+        "| greater than 1.00 | ahead of schedule | under budget |",
+        "| exactly 1.00 | on schedule | on budget |",
+        "| less than 1.00 | behind schedule | over budget |",
+        "| blank (no planned value or actual cost) | not available | not available |",
+        "",
+        "For example an SPI of 0.995 displays as 1.00 and is labelled on schedule, and 0.9949 displays as 0.99 and is labelled behind schedule. "
+        "`DIVIDE` returns blank on a zero denominator, so a ratio is never an error. The native Power BI cards show the number only. "
+        "The policy is implemented in `scripts/reference_measures.py` and `docs/demo/demo.js` and tested with the same cases "
+        "([`tests/rounding_cases.json`](../tests/rounding_cases.json)) in pytest and in the browser.",
+        "",
         "**Health counts use the latest RAG status** with the same as-of logic as the earned value measures.",
         "",
         "**Milestones and risks are not related to the Date table.** Milestone measures compare planned dates with `MAX ( 'Date'[date] )`, "

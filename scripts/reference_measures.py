@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -30,6 +32,30 @@ def load(data: Path = DATA) -> dict[str, pd.DataFrame]:
 
 def _div(a, b):
     return None if not b else a / b
+
+
+# Rounding and status policy, shared with the browser demo (docs/demo/demo.js) and documented in docs/dax_measures.md.
+# Ratios are rounded to 2 decimals, half away from zero, before they are labelled, so a displayed 1.00 is never
+# described as behind schedule or over budget. Blank or non-finite values (division by zero) are "not available".
+def round2(v):
+    if v is None or not math.isfinite(v):
+        return None
+    return float(Decimal(str(v)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _status(above: str, equal: str, below: str):
+    def label(v):
+        x = round2(v)
+        if x is None:
+            return "not available"
+        return above if x > 1 else equal if x == 1 else below
+    return label
+
+
+STATUS = {
+    "CPI": _status("under budget", "on budget", "over budget"),
+    "SPI": _status("ahead of schedule", "on schedule", "behind schedule"),
+}
 
 
 def compute(t: dict[str, pd.DataFrame], portfolio: str | None = None, month: str | None = None) -> dict[str, float | int | None]:
