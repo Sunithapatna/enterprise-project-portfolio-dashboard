@@ -28,8 +28,9 @@ jobs:
           python scripts/generate_data.py
           python scripts/build_pbip.py
           python scripts/build_docs.py
+          python scripts/export_demo_data.py
           git status --porcelain
-          git diff --exit-code -- data powerbi model docs/dax_measures.md docs/power_query.md
+          git diff --exit-code -- data powerbi model docs/dax_measures.md docs/power_query.md docs/demo
       - name: Tests (data, report definition, measures)
         run: pytest -v
 
@@ -57,7 +58,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the framework from its public repository (pinned commit)
-        run: pip install "dqf @ git+https://github.com/Sunithapatna/automated-data-quality-framework@fc9deb025923deaa79f0493914e1404be05a8421"
+        run: pip install "dqf @ git+https://github.com/Sunithapatna/automated-data-quality-framework@fd213848ccf1f16302d727da3c7a498d194f6da9"
       - name: Run 22 checks; fail the build below a score of 100
         run: dqf run --config quality/portfolio_data_quality.yaml --label "CI gate" --output results --fail-under 100
       - name: Upload the data quality report
@@ -66,3 +67,18 @@ jobs:
         with:
           name: data-quality-report
           path: results/latest/
+
+  browser-demo:
+    name: Browser demo (values, labels, first load)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Compare the demo with the Python reference and check first-load rendering
+        run: node scripts/check_demo.js

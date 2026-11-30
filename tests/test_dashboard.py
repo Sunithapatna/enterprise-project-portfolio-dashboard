@@ -127,3 +127,57 @@ def test_as_of_month_moves_earned_value_back_in_time(tables):
     assert mar["as_of"] == "2026-03-31"
     assert mar["Earned Value"] < oct_["Earned Value"]
     assert mar["Milestones Due"] < oct_["Milestones Due"]
+
+
+ROUNDING = json.loads((ROOT / "tests" / "rounding_cases.json").read_text(encoding="utf-8"))["cases"]
+
+
+def _num(v):
+    return float(v) if isinstance(v, str) else v
+
+
+@pytest.mark.parametrize("case", ROUNDING, ids=[str(c["value"]) for c in ROUNDING])
+def test_rounding_and_status_labels_follow_the_policy(case):
+    v = _num(case["value"])
+    assert ref.round2(v) == case["rounded"]
+    assert ref.STATUS["CPI"](v) == case["CPI"]
+    assert ref.STATUS["SPI"](v) == case["SPI"]
+
+
+def test_division_by_zero_is_blank_not_an_error():
+    assert ref._div(5, 0) is None
+    assert ref.STATUS["SPI"](ref._div(5, 0)) == "not available"
+
+
+def test_displayed_ratio_never_contradicts_its_label(tables):
+    for portfolio in [None, *sorted(tables["dim_portfolio"]["portfolio_name"])]:
+        for month in [None, "2025-06", "2026-03"]:
+            v = ref.compute(tables, portfolio, month)
+            for k, words in (("SPI", ("ahead", "on schedule", "behind")), ("CPI", ("under", "on budget", "over"))):
+                shown, label = ref.round2(v[k]), ref.STATUS[k](v[k])
+                if shown is None:
+                    assert label == "not available"
+                else:
+                    expect = words[0] if shown > 1 else words[1] if shown == 1 else words[2]
+                    assert label.startswith(expect), (portfolio, month, k, shown, label)
+
+
+def test_published_data_quality_report_is_a_clean_complete_run():
+    html = (ROOT / "docs" / "data-quality" / "index.html").read_text(encoding="utf-8")
+
+    def static(metric):
+        return re.search(rf'data-metric="{metric}"[^>]*>([^<]+)<', html).group(1)
+
+    assert "<title>Data Quality Report</title>" in html
+    assert static("passed") == "22 / 22" and static("errors") == "0" and static("overall_score") == "100.0"
+    assert "CI gate" not in html
+    assert not re.search(r"(/home/|/Users/|[A-Z]:\\\\)", html), "machine-specific path in published report"
+    assert "https://sunithapatna.github.io/projects/enterprise-project-portfolio-dashboard/" in html
+
+
+def test_demo_assets_are_versioned_by_content():
+    import hashlib
+    html = (ROOT / "docs" / "demo" / "index.html").read_text(encoding="utf-8")
+    for name in ("data.js", "demo.js"):
+        digest = hashlib.sha256((ROOT / "docs" / "demo" / name).read_bytes()).hexdigest()[:12]
+        assert f'<script src="{name}?v={digest}"></script>' in html, f"{name} version stamp is stale: run export_demo_data.py"
