@@ -6,8 +6,8 @@ Every number in this project is checked in four independent ways. The automated 
 |---|---|---|---|
 | 1. Source data | 22 data quality rules on the 10 CSV files | [Automated Data Quality Framework](https://github.com/Sunithapatna/automated-data-quality-framework), [suite](../quality/portfolio_data_quality.yaml) | 22 of 22 passed, score 100.0 ([report](https://sunithapatna.github.io/enterprise-project-portfolio-dashboard/data-quality/)) |
 | 2. Report definition | Every report JSON file conforms to Microsoft's published Power BI schemas | [`scripts/validate_pbip.py`](../scripts/validate_pbip.py) against [microsoft/json-schemas](https://github.com/microsoft/json-schemas) | 58 files, 0 errors |
-| 3. Measures | Headline values re-calculated independently in Python (pandas) and compared with the values seen in Power BI | [`scripts/reference_measures.py`](../scripts/reference_measures.py), [`tests/test_dashboard.py`](../tests/test_dashboard.py) | 21 tests passed |
-| 4. Browser demo | The JavaScript re-implementation returns the same values as the Python reference | [`scripts/check_demo.js`](../scripts/check_demo.js) in headless Chromium | 78 values across 3 scenarios, 0 differences |
+| 3. Measures | Headline values re-calculated independently in Python (pandas) and compared with the values seen in Power BI | [`scripts/reference_measures.py`](../scripts/reference_measures.py), [`tests/test_dashboard.py`](../tests/test_dashboard.py) | 37 tests passed |
+| 4. Browser demo | The JavaScript re-implementation returns the same values as the Python reference, every CPI and SPI label agrees with the number displayed under all 138 filter combinations, and the page renders on first load in a fresh browser | [`scripts/check_demo.js`](../scripts/check_demo.js) in headless Chromium | 78 values across 3 scenarios, 0 differences; 368 checks in total, 0 problems |
 
 ## Manual verification in Power BI Desktop
 
@@ -59,6 +59,25 @@ These figures are pinned in `test_values_verified_in_power_bi_desktop`, so a cha
 | `test_expected_values_file_is_current` | Published expected values match the data |
 | `test_portfolios_add_up_to_the_total` | Additive measures for the five portfolios sum to the all-portfolio total |
 | `test_as_of_month_moves_earned_value_back_in_time` | Selecting an earlier month gives earlier, smaller cumulative figures |
+| `test_rounding_and_status_labels_follow_the_policy` (12 cases) | Rounding to two decimals and the ahead / on / behind labels at the boundaries (0.995, 0.99499, 1.005, 1.004999), plus zero, blank, infinity and NaN |
+| `test_division_by_zero_is_blank_not_an_error` | A zero denominator gives a blank ratio labelled "not available" |
+| `test_displayed_ratio_never_contradicts_its_label` | For every portfolio and several months, the CPI and SPI labels follow the rounded value |
+| `test_published_data_quality_report_is_a_clean_complete_run` | The published data quality report shows 22 of 22 passed, 0 errors, no machine-specific paths and working navigation |
+| `test_demo_assets_are_versioned_by_content` | The demo page loads data.js and demo.js with content-hash URLs, so cached files can never be mixed |
+
+## Rounding and labels
+
+CPI and SPI are rounded to two decimals, half away from zero, before they are described in words, so a displayed 1.00 is labelled "on schedule" or "on budget", never "behind schedule". The full policy is in [DAX measures](dax_measures.md#design-notes). The same boundary cases ([`tests/rounding_cases.json`](../tests/rounding_cases.json)) are tested in Python and in the browser.
+
+## First-load rendering of the browser demo
+
+An audit observed empty charts on a first visit that came right after a reload. The only way this could be reproduced was a failed request for `data.js`, which can happen for a moment while GitHub Pages deploys, or when a cached copy of one file is mixed with a newer copy of another. Normal loads, a 3-second delay on the data file, 6x CPU throttling and a hidden layout at load all rendered correctly. The fix:
+
+- `data.js` and `demo.js` are loaded with content-hash URLs (`?v=…`), written by `scripts/export_demo_data.py`, so a browser or CDN can never combine files from different versions
+- if the data file is missing, the page retries up to three times with a fresh URL and otherwise shows a visible message instead of empty charts
+- each page's visuals are drawn independently, so one failure cannot blank the page, and charts redraw when the content width changes
+
+`scripts/check_demo.js` loads the demo in a fresh browser with an empty cache, and again with the first `data.js` request failing, and requires all cards and charts to render. It runs in GitHub Actions on every push.
 
 ## Reproducibility
 
@@ -70,8 +89,10 @@ The CI build regenerates the data, the Power BI project and the DAX and Power Qu
 pip install -r requirements-dev.txt
 pytest -v                                                          # data, report definition and measures
 python scripts/reference_measures.py --portfolio "Infrastructure"   # reference values for any filter
-pip install "dqf @ git+https://github.com/Sunithapatna/automated-data-quality-framework"
+pip install "dqf @ git+https://github.com/Sunithapatna/automated-data-quality-framework@v1.0.0"
 dqf run --config quality/portfolio_data_quality.yaml --fail-under 100
+npm install --no-save playwright && npx playwright install chromium
+node scripts/check_demo.js                                         # browser demo values, labels, first load
 ```
 
 Checking the browser demo needs Node.js and Playwright: `npm install playwright && npx playwright install chromium && node scripts/check_demo.js`.
