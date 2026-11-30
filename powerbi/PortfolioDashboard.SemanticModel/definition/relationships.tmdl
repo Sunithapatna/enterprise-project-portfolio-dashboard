@@ -1,0 +1,39 @@
+relationship d12243b1-d471-52b5-b5c4-05dfca46958c
+	fromColumn: Program.portfolio_key
+	toColumn: Portfolio.portfolio_key
+
+relationship 59020a91-8e33-592f-875a-2aa644c17db3
+	fromColumn: Project.program_key
+	toColumn: Program.program_key
+
+relationship ccd597ae-838d-54a0-97bd-4bf4996cb2f4
+	fromColumn: Project.sponsor_department_key
+	toColumn: Department.department_key
+
+relationship 206fb415-236e-5f6a-adba-2f2d3fffacb2
+	fromColumn: 'Project Snapshot'.project_key
+	toColumn: Project.project_key
+
+relationship 92238c2c-24a5-5501-bf21-ca568b568c7c
+	fromColumn: Budget.project_key
+	toColumn: Project.project_key
+
+relationship b26093ac-8639-5a43-81cd-2192f111b8cb
+	fromColumn: Milestone.project_key
+	toColumn: Project.project_key
+
+relationship 8533708e-737f-5bd7-9404-33cac3b23002
+	fromColumn: Risk.project_key
+	toColumn: Project.project_key
+
+relationship 3113f8c5-fc99-5342-9b23-8832d458c82b
+	fromColumn: 'Resource Allocation'.project_key
+	toColumn: Project.project_key
+
+relationship b92be1db-d2cc-5c9a-8c6f-9d3600420687
+	fromColumn: 'Project Snapshot'.snapshot_date
+	toColumn: Date.date
+
+relationship 3b561eb9-a119-57db-b9c2-b6d5e4b204d4
+	fromColumn: Budget.month_end
+	toColumn: Date.date

@@ -1,0 +1,128 @@
+table 'Project Snapshot'
+	lineageTag: 61f1658f-68b5-501a-b907-713dd8a3a983
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b0fa6efb-a89d-551a-8b33-b4e814169e13
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 37eac89f-6a26-5c59-87fb-a3c1b17c8e98
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column percent_complete
+		dataType: double
+		lineageTag: a2d561bf-9749-5733-8696-7f19c762549a
+		summarizeBy: none
+		sourceColumn: percent_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_value
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 675ee239-26a4-5ccb-a66d-9170b74bc8d3
+		summarizeBy: sum
+		sourceColumn: planned_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column earned_value
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: daca2b30-5e5e-51bc-976a-ce49f803585d
+		summarizeBy: sum
+		sourceColumn: earned_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_cost
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b39796c6-5ac9-5875-bd29-0337913b8d8a
+		summarizeBy: sum
+		sourceColumn: actual_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_variance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a005b127-d3fc-50ef-b9c6-bd855f038e5c
+		summarizeBy: sum
+		sourceColumn: cost_variance
+
+		annotation SummarizationSetBy = Automatic
+
+	column schedule_variance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b3417d79-b214-5612-bbe8-98e0701320ed
+		summarizeBy: sum
+		sourceColumn: schedule_variance
+
+		annotation SummarizationSetBy = Automatic
+
+	column schedule_rag
+		dataType: string
+		lineageTag: ec6d25f1-90d0-518e-a3c8-193d492d08ee
+		summarizeBy: none
+		sourceColumn: schedule_rag
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_rag
+		dataType: string
+		lineageTag: 176d1794-3337-5df2-8e14-da3213706410
+		summarizeBy: none
+		sourceColumn: cost_rag
+
+		annotation SummarizationSetBy = Automatic
+
+	column scope_rag
+		dataType: string
+		lineageTag: 4fdb1e09-aef9-561e-9923-d4476172b066
+		summarizeBy: none
+		sourceColumn: scope_rag
+
+		annotation SummarizationSetBy = Automatic
+
+	column overall_rag
+		dataType: string
+		lineageTag: 3d25832d-9d0d-55d2-abd7-33296f106f11
+		summarizeBy: none
+		sourceColumn: overall_rag
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifecycle_stage
+		dataType: string
+		lineageTag: e8fe6bf3-7a2b-51b5-8bf1-938b74857c44
+		summarizeBy: none
+		sourceColumn: lifecycle_stage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Project Snapshot' = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "fact_project_snapshot.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"snapshot_date", type date}, {"project_key", Int64.Type}, {"percent_complete", type number}, {"planned_value", type number}, {"earned_value", type number}, {"actual_cost", type number}, {"cost_variance", type number}, {"schedule_variance", type number}, {"schedule_rag", type text}, {"cost_rag", type text}, {"scope_rag", type text}, {"overall_rag", type text}, {"lifecycle_stage", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

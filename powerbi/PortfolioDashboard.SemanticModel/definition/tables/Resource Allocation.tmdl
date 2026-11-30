@@ -1,0 +1,50 @@
+table 'Resource Allocation'
+	lineageTag: 4eadd913-5d04-5088-9468-8b8d5026e3e3
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: da5a5df2-6d29-56fd-8c5d-943afd01b675
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: 897d6dac-a3e2-5aef-8fbe-9f03bcacd45a
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_fte
+		dataType: double
+		lineageTag: 41181f03-cd86-54b5-ae85-8b4ea1c0ba96
+		summarizeBy: none
+		sourceColumn: planned_fte
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_fte
+		dataType: double
+		lineageTag: 2d680646-dd7c-576b-910f-5f0e72fbb7a1
+		summarizeBy: none
+		sourceColumn: actual_fte
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Resource Allocation' = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "fact_resource_allocation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"project_key", Int64.Type}, {"role", type text}, {"planned_fte", type number}, {"actual_fte", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

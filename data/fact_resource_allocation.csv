@@ -1,0 +1,186 @@
+project_key,role,planned_fte,actual_fte
+1,Data Engineer,0.25,0.28
+1,Business Analyst,0.5,0.54
+1,Developer,0.25,0.31
+1,Tester,0.75,0.71
+1,Architect,0.75,0.91
+2,Architect,0.5,0.34
+2,Data Engineer,2.0,1.22
+2,Project Manager,0.75,0.62
+2,Change Manager,0.75,0.88
+2,Business Analyst,1.5,1.32
+3,Business Analyst,0.25,0.3
+3,Architect,0.25,0.26
+3,Developer,0.5,0.41
+4,Business Analyst,1.0,1.11
+4,Change Manager,2.0,1.54
+4,Data Engineer,0.5,0.55
+5,Change Manager,2.0,2.12
+5,Business Analyst,1.0,0.75
+5,Architect,1.5,1.33
+6,Business Analyst,0.75,0.5
+6,Architect,0.5,0.61
+6,Data Engineer,0.75,0.7
+6,Tester,0.5,0.43
+7,Data Engineer,0.75,0.53
+7,Project Manager,0.5,0.48
+7,Developer,2.0,1.72
+7,Tester,2.0,1.63
+8,Architect,0.5,0.49
+8,Change Manager,0.25,0.21
+8,Developer,2.0,2.5
+8,Project Manager,0.75,0.51
+8,Data Engineer,0.5,0.39
+9,Change Manager,0.75,0.82
+9,Business Analyst,0.75,0.58
+9,Project Manager,1.0,1.18
+9,Developer,0.5,0.51
+9,Data Engineer,0.5,0.56
+9,Architect,1.5,1.66
+10,Architect,0.25,0.24
+10,Business Analyst,0.5,0.48
+10,Developer,0.75,0.93
+10,Change Manager,2.0,2.46
+10,Project Manager,2.0,1.92
+10,Data Engineer,2.0,2.06
+11,Architect,1.0,0.78
+11,Change Manager,2.0,1.91
+11,Business Analyst,0.75,0.52
+11,Data Engineer,0.25,0.17
+11,Tester,2.0,1.74
+11,Project Manager,1.0,0.77
+12,Change Manager,1.0,1.25
+12,Architect,1.5,1.35
+12,Tester,0.5,0.5
+13,Business Analyst,2.0,2.22
+13,Project Manager,1.5,1.68
+13,Data Engineer,1.5,1.87
+13,Change Manager,2.0,1.35
+13,Tester,0.25,0.28
+14,Business Analyst,1.0,1.08
+14,Developer,0.25,0.2
+14,Architect,0.75,0.57
+15,Tester,1.5,1.45
+15,Project Manager,2.0,1.83
+15,Architect,2.0,1.7
+15,Change Manager,2.0,2.13
+15,Developer,0.5,0.35
+15,Business Analyst,0.5,0.51
+16,Data Engineer,2.0,1.55
+16,Tester,2.0,2.26
+16,Change Manager,2.0,1.25
+16,Developer,0.25,0.26
+16,Architect,0.5,0.43
+16,Project Manager,1.5,1.86
+17,Business Analyst,2.0,1.87
+17,Architect,1.5,1.07
+17,Tester,0.75,0.9
+17,Project Manager,0.5,0.45
+18,Architect,1.0,0.74
+18,Change Manager,1.5,1.84
+18,Tester,1.5,1.86
+19,Project Manager,0.25,0.23
+19,Developer,1.0,0.61
+19,Change Manager,0.75,0.91
+19,Tester,0.5,0.51
+19,Business Analyst,1.0,0.95
+20,Tester,1.0,1.05
+20,Developer,0.5,0.4
+20,Architect,0.25,0.17
+20,Business Analyst,2.0,1.68
+21,Project Manager,1.0,1.17
+21,Business Analyst,1.5,1.77
+21,Architect,0.75,0.91
+21,Tester,2.0,1.45
+21,Data Engineer,1.5,1.03
+21,Change Manager,2.0,1.6
+22,Tester,1.5,1.72
+22,Developer,0.25,0.21
+22,Architect,2.0,2.05
+22,Project Manager,0.25,0.17
+22,Change Manager,0.5,0.42
+22,Business Analyst,1.0,0.92
+23,Project Manager,1.5,1.46
+23,Architect,2.0,2.34
+23,Data Engineer,1.0,1.2
+23,Developer,1.5,1.86
+24,Project Manager,0.75,0.56
+24,Change Manager,0.75,0.5
+24,Tester,2.0,1.87
+24,Architect,2.0,1.78
+24,Developer,0.25,0.16
+25,Project Manager,0.5,0.32
+25,Business Analyst,0.75,0.84
+25,Tester,1.0,0.69
+25,Data Engineer,1.5,0.96
+25,Developer,0.5,0.48
+25,Change Manager,0.25,0.23
+26,Change Manager,0.5,0.49
+26,Data Engineer,0.25,0.25
+26,Tester,1.5,1.65
+26,Project Manager,0.75,0.55
+26,Business Analyst,1.0,1.02
+26,Architect,0.5,0.55
+27,Architect,0.75,0.8
+27,Change Manager,0.5,0.59
+27,Tester,2.0,2.5
+28,Developer,0.25,0.31
+28,Architect,0.75,0.52
+28,Business Analyst,0.5,0.43
+28,Project Manager,1.5,1.03
+28,Change Manager,0.75,0.65
+29,Project Manager,0.25,0.28
+29,Architect,0.5,0.5
+29,Data Engineer,0.25,0.25
+29,Business Analyst,1.5,1.69
+29,Tester,1.0,0.7
+29,Change Manager,1.0,0.93
+30,Architect,0.5,0.44
+30,Data Engineer,2.0,1.95
+30,Project Manager,1.5,1.71
+30,Business Analyst,2.0,1.91
+30,Developer,1.5,1.25
+31,Tester,2.0,1.56
+31,Developer,2.0,1.23
+31,Change Manager,2.0,1.83
+32,Tester,0.75,0.88
+32,Architect,1.0,0.63
+32,Data Engineer,0.75,0.86
+32,Business Analyst,0.75,0.69
+32,Change Manager,1.0,0.9
+33,Developer,2.0,1.35
+33,Data Engineer,1.5,1.36
+33,Project Manager,0.75,0.56
+33,Business Analyst,2.0,1.85
+33,Architect,2.0,2.23
+34,Business Analyst,1.0,0.86
+34,Architect,0.5,0.44
+34,Project Manager,1.0,0.73
+34,Developer,1.5,1.61
+35,Architect,2.0,1.82
+35,Developer,0.25,0.26
+35,Project Manager,0.5,0.54
+35,Business Analyst,0.75,0.87
+36,Developer,1.0,0.61
+36,Tester,2.0,2.25
+36,Architect,0.75,0.56
+36,Business Analyst,0.75,0.73
+36,Change Manager,1.0,0.65
+37,Tester,2.0,1.29
+37,Data Engineer,1.0,0.9
+37,Developer,2.0,2.23
+37,Architect,1.5,1.65
+37,Business Analyst,2.0,1.45
+38,Developer,2.0,1.44
+38,Business Analyst,1.0,0.66
+38,Data Engineer,1.0,0.78
+38,Tester,1.5,1.22
+38,Change Manager,0.75,0.53
+39,Project Manager,0.75,0.7
+39,Data Engineer,1.0,1.17
+39,Business Analyst,1.5,1.87
+40,Business Analyst,0.5,0.39
+40,Architect,0.75,0.81
+40,Tester,1.0,0.71
+40,Change Manager,2.0,1.98
+40,Developer,1.0,0.9

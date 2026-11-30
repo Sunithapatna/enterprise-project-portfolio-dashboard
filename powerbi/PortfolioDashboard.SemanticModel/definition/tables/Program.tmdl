@@ -1,0 +1,44 @@
+table Program
+	lineageTag: e9d14db2-b1be-55b6-b94b-287817db92cd
+
+	column program_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2cb1bb20-5ca5-59a6-b5fe-81f2b3f0f6fc
+		summarizeBy: none
+		sourceColumn: program_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column program_name
+		dataType: string
+		lineageTag: 7a6d2fa7-3559-52b3-bf60-dca0b2abf5ad
+		summarizeBy: none
+		sourceColumn: program_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column portfolio_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 1fc46ffc-486d-56e9-bcbb-3cc39738b1a1
+		summarizeBy: none
+		sourceColumn: portfolio_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Program = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "dim_program.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"program_key", Int64.Type}, {"program_name", type text}, {"portfolio_key", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

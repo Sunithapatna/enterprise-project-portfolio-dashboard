@@ -1,0 +1,269 @@
+table 'Key Measures'
+	lineageTag: d797350b-980b-5506-8414-ad45fce6efd7
+
+	/// Number of distinct projects in the current filter context.
+	measure Projects = DISTINCTCOUNT ( Project[project_key] )
+		formatString: 0
+		displayFolder: Portfolio
+		lineageTag: 0f47dddc-f32b-5c19-a553-a8bbc9d333de
+
+	/// Projects in the Initiation, Planning or Execution stage (excludes Closed and Cancelled).
+	measure 'Active Projects' = CALCULATE ( [Projects], Project[lifecycle_stage] IN { "Initiation", "Planning", "Execution" } )
+		formatString: 0
+		displayFolder: Portfolio
+		lineageTag: f9f24ccc-825b-5637-856b-4b524fde76bf
+
+	/// Total approved budget (BAC) of the projects in context.
+	measure 'Budget at Completion' = SUM ( Project[budget_at_completion] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Portfolio
+		lineageTag: 97dc45d2-1470-5cc7-b6f9-4aace2617b13
+
+	/// Planned value (PV) from each project's latest snapshot on or before the selected month, summed across projects.
+	measure 'Planned Value' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    SUMX (
+			        VALUES ( Project[project_key] ),
+			        VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			        RETURN CALCULATE ( SUM ( 'Project Snapshot'[planned_value] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap )
+			    )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: b4e04c35-fd91-5792-9915-5ffd92350ded
+
+	/// Budget at completion x percent complete, from each project's latest snapshot on or before the selected month.
+	measure 'Earned Value' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    SUMX (
+			        VALUES ( Project[project_key] ),
+			        VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			        RETURN CALCULATE ( SUM ( 'Project Snapshot'[earned_value] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap )
+			    )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: d6649537-4f85-54d9-9c43-5d400255f8c3
+
+	/// Actual cost (AC) from each project's latest snapshot on or before the selected month, summed across projects.
+	measure 'Actual Cost' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    SUMX (
+			        VALUES ( Project[project_key] ),
+			        VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			        RETURN CALCULATE ( SUM ( 'Project Snapshot'[actual_cost] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap )
+			    )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: f2eb9c35-3acc-5660-a15f-7db2fdb19964
+
+	/// Earned value minus actual cost. Negative means more was spent than the work completed was worth.
+	measure 'Cost Variance' = [Earned Value] - [Actual Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: 96f8835c-bffd-598a-a56a-4bff91e7bcbf
+
+	/// Earned value minus planned value. Negative means less work was completed than planned.
+	measure 'Schedule Variance' = [Earned Value] - [Planned Value]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: 04c1426a-3721-5e80-8bd2-38d39ba42cff
+
+	/// Cost performance index: earned value / actual cost. Below 1.00 means over budget for the work done.
+	measure CPI = DIVIDE ( [Earned Value], [Actual Cost] )
+		formatString: 0.00
+		displayFolder: Earned value
+		lineageTag: 5a2237f9-911f-511b-a4f2-d89f92f02bee
+
+	/// Schedule performance index: earned value / planned value. Below 1.00 means behind schedule.
+	measure SPI = DIVIDE ( [Earned Value], [Planned Value] )
+		formatString: 0.00
+		displayFolder: Earned value
+		lineageTag: 2199ded4-8be3-5d26-bd62-dea7b3ac35bd
+
+	/// Forecast final cost: each project's budget at completion / CPI (budget itself where no cost is recorded yet), summed.
+	measure 'Estimate at Completion' =
+			SUMX (
+			    VALUES ( Project[project_key] ),
+			    VAR bac = CALCULATE ( SUM ( Project[budget_at_completion] ) )
+			    VAR cpi = [CPI]
+			    RETURN IF ( ISBLANK ( cpi ) || cpi = 0, bac, bac / cpi )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: 2a36a236-7581-5b8f-ba53-29219f8970b0
+
+	/// Budget at completion minus estimate at completion. Negative means a forecast overrun.
+	measure 'Variance at Completion' = [Budget at Completion] - [Estimate at Completion]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Earned value
+		lineageTag: 2605d205-77fc-5acc-ae42-78fb99295e83
+
+	/// Earned value as a share of budget at completion.
+	measure 'Percent Complete' = DIVIDE ( [Earned Value], [Budget at Completion] )
+		formatString: 0.0%
+		displayFolder: Earned value
+		lineageTag: 825ed893-dd23-56fa-aa18-93c4db6260f4
+
+	/// Projects whose latest overall RAG status on or before the selected month is Red.
+	measure 'Projects Red' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Project[project_key] ),
+			            VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			            RETURN CALCULATE ( SELECTEDVALUE ( 'Project Snapshot'[overall_rag] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap ) = "Red"
+			        )
+			    ) + 0
+		formatString: 0
+		displayFolder: Health
+		lineageTag: 1f0760e7-42d5-5781-b32a-f584d48d6fd7
+
+	/// Projects whose latest overall RAG status on or before the selected month is Amber.
+	measure 'Projects Amber' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Project[project_key] ),
+			            VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			            RETURN CALCULATE ( SELECTEDVALUE ( 'Project Snapshot'[overall_rag] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap ) = "Amber"
+			        )
+			    ) + 0
+		formatString: 0
+		displayFolder: Health
+		lineageTag: 61787875-999c-52b8-b117-f6fd5235fefc
+
+	/// Projects whose latest overall RAG status on or before the selected month is Green.
+	measure 'Projects Green' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Project[project_key] ),
+			            VAR lastSnap = CALCULATE ( MAX ( 'Project Snapshot'[snapshot_date] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] <= maxDate )
+			            RETURN CALCULATE ( SELECTEDVALUE ( 'Project Snapshot'[overall_rag] ), REMOVEFILTERS ( 'Date' ), 'Project Snapshot'[snapshot_date] = lastSnap ) = "Green"
+			        )
+			    ) + 0
+		formatString: 0
+		displayFolder: Health
+		lineageTag: 2662efc3-3c63-5af6-90e6-d4736e0cdaea
+
+	/// Red projects as a share of projects with a RAG status.
+	measure '% Projects Red' = DIVIDE ( [Projects Red], [Projects Red] + [Projects Amber] + [Projects Green] )
+		formatString: 0.0%
+		displayFolder: Health
+		lineageTag: a7550248-6492-5ce4-b48a-6cfec98feec6
+
+	/// Sum of monthly budget lines in context (budget phased by month and cost category).
+	measure 'Budget Amount' = SUM ( Budget[budget_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Budget
+		lineageTag: 46fe6523-6d9b-5d7a-b7a7-80583cab6d2a
+
+	/// Sum of monthly actual spend lines in context.
+	measure 'Actual Spend' = SUM ( Budget[actual_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Budget
+		lineageTag: 08daf8ff-6d53-5b47-8707-b218cc42e1fd
+
+	/// Budget amount minus actual spend. Negative means overspent against the phased budget.
+	measure 'Budget Variance' = [Budget Amount] - [Actual Spend]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Budget
+		lineageTag: 5890ca2e-44d9-519e-abf6-1971d85f06f6
+
+	/// Budget variance as a share of budget amount.
+	measure 'Budget Variance %' = DIVIDE ( [Budget Variance], [Budget Amount] )
+		formatString: 0.0%
+		displayFolder: Budget
+		lineageTag: 5c4510d5-fda5-51fd-8737-399e91d07b76
+
+	/// Actual spend for the fiscal year to date (fiscal year ends 31 March).
+	measure 'Actual Spend FYTD' = TOTALYTD ( [Actual Spend], 'Date'[date], "3/31" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Budget
+		lineageTag: aa4ed706-f62e-52e0-aaaf-fec21e360435
+
+	/// Milestones planned on or before the selected month, excluding cancelled milestones.
+	measure 'Milestones Due' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN CALCULATE ( COUNTROWS ( Milestone ), Milestone[planned_date] <= maxDate, Milestone[status] <> "Cancelled" ) + 0
+		formatString: 0
+		displayFolder: Schedule
+		lineageTag: 533302d2-bff8-52a0-b5da-7ff671b0d016
+
+	/// Completed milestones finished within 7 days of plan, among milestones due by the selected month.
+	measure 'Milestones On Time' =
+			VAR maxDate = MAX ( 'Date'[date] )
+			RETURN CALCULATE ( COUNTROWS ( Milestone ), Milestone[status] = "Complete", Milestone[slip_days] <= 7, Milestone[planned_date] <= maxDate ) + 0
+		formatString: 0
+		displayFolder: Schedule
+		lineageTag: 28d34a7c-7b84-5be7-8b8f-622cc79d81a7
+
+	/// Completed milestones finished within 7 days of plan, as a share of milestones due by the selected month.
+	measure 'Milestone On-Time %' = DIVIDE ( [Milestones On Time], [Milestones Due] )
+		formatString: 0.0%
+		displayFolder: Schedule
+		lineageTag: 42ff44a5-1284-57e6-85d2-51733f226daa
+
+	/// Average days between planned and actual completion for completed milestones.
+	measure 'Average Slip (days)' = CALCULATE ( AVERAGE ( Milestone[slip_days] ), Milestone[status] = "Complete" )
+		formatString: 0.0
+		displayFolder: Schedule
+		lineageTag: 2181ab1e-7144-5073-b7cf-d15c93699a5c
+
+	/// Risks with any status other than Closed.
+	measure 'Open Risks' = CALCULATE ( COUNTROWS ( Risk ), Risk[status] <> "Closed" ) + 0
+		formatString: 0
+		displayFolder: Risk
+		lineageTag: 55c64120-6a7c-5937-898e-e8bfe9130cdf
+
+	/// Open risks with a score (probability x impact) of 15 or more.
+	measure 'High Risks' = CALCULATE ( COUNTROWS ( Risk ), Risk[status] <> "Closed", Risk[risk_score] >= 15 ) + 0
+		formatString: 0
+		displayFolder: Risk
+		lineageTag: eb3eaaa7-deb9-5eb3-8a65-4ff10d816958
+
+	/// Sum of risk scores of open risks.
+	measure 'Risk Exposure' = CALCULATE ( SUM ( Risk[risk_score] ), Risk[status] <> "Closed" )
+		formatString: 0
+		displayFolder: Risk
+		lineageTag: 3ee51f8c-e252-5569-b6ff-f0669393a245
+
+	/// Planned full-time equivalent staff allocated to projects.
+	measure 'Planned FTE' = SUM ( 'Resource Allocation'[planned_fte] )
+		formatString: 0.0
+		displayFolder: Resources
+		lineageTag: 6f2c4c7a-df9a-5d8b-a9a4-828fcf431257
+
+	/// Actual full-time equivalent staff working on projects.
+	measure 'Actual FTE' = SUM ( 'Resource Allocation'[actual_fte] )
+		formatString: 0.0
+		displayFolder: Resources
+		lineageTag: 4e4ce7bf-36b9-55fb-aace-0b19971b83e0
+
+	/// Actual FTE as a share of planned FTE.
+	measure 'Utilization %' = DIVIDE ( [Actual FTE], [Planned FTE] )
+		formatString: 0.0%
+		displayFolder: Resources
+		lineageTag: 604ccdd7-055a-5e0b-8bb9-905f504efee0
+
+	column Placeholder
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9cc06ef7-0241-5169-a8ef-e1323ca7cccb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Measures' = calculated
+		mode: import
+		source = ROW ( "Placeholder", 0 )
+
+	annotation PBI_Id = 763d9daa66245b14b8c85fe71a041d00

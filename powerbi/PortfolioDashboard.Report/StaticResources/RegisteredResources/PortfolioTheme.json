@@ -1,0 +1,31 @@
+{
+  "name": "Portfolio Navy Teal",
+  "dataColors": [
+    "#0F766E",
+    "#1E3A66",
+    "#2DD4BF",
+    "#D97706",
+    "#B91C1C",
+    "#64748B",
+    "#38BDF8",
+    "#7C3AED"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0B1A33",
+  "tableAccent": "#0F766E",
+  "good": "#15803D",
+  "neutral": "#D97706",
+  "bad": "#B91C1C",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#0B1A33"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#4A5B76"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "Portfolio", "Program", "Department", "Project", "Date", "Project Snapshot", "Budget", "Milestone", "Risk", "Resource Allocation"]
+
+ref table 'Key Measures'
+ref table Portfolio
+ref table Program
+ref table Department
+ref table Project
+ref table Date
+ref table 'Project Snapshot'
+ref table Budget
+ref table Milestone
+ref table Risk
+ref table 'Resource Allocation'

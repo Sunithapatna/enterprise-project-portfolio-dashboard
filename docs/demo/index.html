@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Dashboard Demo</title>
+<meta name="description" content="Interactive browser demo of an enterprise project portfolio management dashboard built in Power BI. Synthetic data.">
+<style>
+:root{--bg:#F5F8FC;--surface:#fff;--surface2:#EEF3F9;--text:#0B1A33;--muted:#4A5B76;--faint:#7A8BA6;--border:#DCE4EF;--accent:#0F766E;--grid:#E6ECF4;
+--s1:#0D9488;--s2:#2F5BB7;--good:#15803D;--warn:#D97706;--bad:#B91C1C;--hl:rgba(13,148,136,.10);--shadow:0 1px 2px rgba(11,26,51,.06),0 6px 18px rgba(11,26,51,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071226;--surface:#0F2241;--surface2:#13294B;--text:#EAF1FB;--muted:#A9B8CF;--faint:#7F91AD;--border:#1F3659;--accent:#2DD4BF;--grid:#1A3053;
+--s1:#24A899;--s2:#7C9BE8;--good:#4ADE80;--warn:#FBBF24;--bad:#F87171;--hl:rgba(45,212,191,.12);--shadow:0 1px 2px rgba(0,0,0,.3)}}
+:root[data-theme=dark]{--bg:#071226;--surface:#0F2241;--surface2:#13294B;--text:#EAF1FB;--muted:#A9B8CF;--faint:#7F91AD;--border:#1F3659;--accent:#2DD4BF;--grid:#1A3053;
+--s1:#24A899;--s2:#7C9BE8;--good:#4ADE80;--warn:#FBBF24;--bad:#F87171;--hl:rgba(45,212,191,.12);--shadow:0 1px 2px rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+header{background:linear-gradient(135deg,#0B1A33,#13294B);color:#fff;padding:22px 0 64px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#2DD4BF;font-weight:600}
+h1{margin:4px 0 6px;font-size:26px;line-height:1.2;font-weight:650}
+.lede{margin:0;color:#C9D6EA;max-width:760px;font-size:14.5px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;color:#E3ECF8}
+.toplinks{display:flex;gap:10px;align-items:center}
+.toplinks a,.toplinks button{color:#fff;font:inherit;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer}
+.toplinks a:hover,.toplinks button:hover{background:rgba(255,255,255,.08)}
+main{margin-top:-44px;padding-bottom:40px}
+.bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:8px;z-index:5}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.tab{font:inherit;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:550}
+.tab[aria-selected=true]{background:var(--surface2);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filters label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+select{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;min-width:170px}
+.reset{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;cursor:pointer;padding:6px;align-self:flex-end}
+.reset[hidden]{display:none}
+.pagehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 2px 12px}
+.pagehead h2{margin:0;font-size:21px;font-weight:650}
+.pagehead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.asof{font-size:13px;color:var(--muted);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.card .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card .l{font-size:13px;color:var(--muted)}
+.card .h{font-size:12px;color:var(--faint);margin-top:2px}
+.grid{display:grid;gap:12px;margin-top:12px}
+.g-1-2{grid-template-columns:1fr 2fr}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.panel h3{margin:0 0 2px;font-size:14px;font-weight:600}
+.panel .sub{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:3px;border-radius:2px;vertical-align:3px;width:14px}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--muted);font-size:11.5px;font-family:inherit}
+svg .gl{stroke:var(--grid);stroke-width:1}
+svg .base{stroke:var(--faint);stroke-width:1}
+svg .ref{stroke:var(--faint);stroke-width:1;stroke-dasharray:4 4}
+svg .hit{fill:transparent;cursor:pointer}
+svg .hit:hover+.mk,svg .mk:hover{opacity:.82}
+svg .dim{opacity:.35}
+svg .lbl{fill:var(--text);font-size:11.5px;font-variant-numeric:tabular-nums}
+.tablewrap{overflow:auto;max-height:340px;border-top:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border)}
+th{position:sticky;top:0;background:var(--surface);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+th[aria-sort]::after{content:" ▲";font-size:10px;color:var(--accent)}
+th[aria-sort=descending]::after{content:" ▼"}
+td.n,th.n{text-align:right}
+tbody tr:nth-child(even){background:var(--surface2)}
+tfoot td{font-weight:650;position:sticky;bottom:0;background:var(--surface);border-top:2px solid var(--accent)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border)}
+.pill b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
+.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:8px;padding:7px 10px;font-size:12.5px;z-index:20;opacity:0;transition:opacity .08s;max-width:280px}
+.tip.on{opacity:1}
+.tip b{font-weight:600}
+.note{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--muted)}
+.note strong{color:var(--text)}
+footer{color:var(--muted);font-size:13px;padding:10px 0 34px}
+[hidden]{display:none!important}
+@media (max-width:980px){.cards{grid-template-columns:repeat(3,1fr)}.g-1-2{grid-template-columns:1fr}}
+@media (max-width:620px){.cards{grid-template-columns:repeat(2,1fr)}.card .v{font-size:22px}h1{font-size:22px}.bar{position:static}select{min-width:140px}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow">Interactive browser demo · synthetic data</div>
+        <h1>Enterprise Project Portfolio Management Dashboard</h1>
+        <p class="lede">The same data and measure logic as the Power BI report, re-implemented in JavaScript so it can be explored without Power BI. Choose a page, filter by portfolio or month, and click a bar to cross-filter.</p>
+        <div class="badges"><span class="badge">40 projects · 5 portfolios</span><span class="badge">Jan 2025 to Oct 2026</span><span class="badge">Fictional organization</span></div>
+      </div>
+      <div class="toplinks">
+        <a href="https://github.com/Sunithapatna/enterprise-project-portfolio-dashboard">Source on GitHub</a>
+        <button type="button" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Report pages">
+      <button class="tab" role="tab" data-page="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-page="financials" aria-selected="false">Financials</button>
+      <button class="tab" role="tab" data-page="schedule" aria-selected="false">Schedule</button>
+      <button class="tab" role="tab" data-page="risks" aria-selected="false">Risks and resources</button>
+    </div>
+    <div class="filters">
+      <label>Portfolio<select id="f-portfolio"><option value="">All</option></select></label>
+      <label>Month (as of)<select id="f-month"><option value="">All (latest)</option></select></label>
+      <button type="button" class="reset" id="reset" hidden>Clear filters</button>
+    </div>
+  </div>
+
+  <section id="page-overview" data-page="overview">
+    <div class="pagehead"><div><h2>Portfolio executive overview</h2><p>Health, cost and schedule performance. Earned value is as of the selected month.</p></div><div class="asof" data-asof></div></div>
+    <div class="cards" data-cards="Active Projects,Budget at Completion,CPI,SPI,% Projects Red"></div>
+    <div class="grid g-1-2">
+      <div class="panel"><h3>Project health by portfolio</h3><p class="sub">Latest overall RAG status. Click a bar to filter.</p><div id="c-health"></div></div>
+      <div class="panel"><h3>CPI and SPI over time</h3><p class="sub">1.00 = on plan. Below 1.00 means over budget (CPI) or behind schedule (SPI).</p><div id="c-evtrend"></div></div>
+    </div>
+    <div class="grid"><div class="panel"><h3>Project performance</h3><p class="sub">Sorted by CPI, lowest first. Click a column heading to sort.</p><div id="t-projects"></div></div></div>
+  </section>
+
+  <section id="page-financials" data-page="financials" hidden>
+    <div class="pagehead"><div><h2>Financial performance</h2><p>Monthly budget against actual spend, cost categories and forecast at completion. Fiscal year starts 1 April.</p></div><div class="asof" data-asof></div></div>
+    <div class="cards" data-cards="Budget Amount,Actual Spend,Budget Variance %,Estimate at Completion,Variance at Completion"></div>
+    <div class="grid"><div class="panel"><h3>Budget against actual spend by month</h3><p class="sub">Click a month to filter the page to it.</p><div id="c-budget"></div></div></div>
+    <div class="grid g-1-2">
+      <div class="panel"><h3>Actual spend by cost category</h3><p class="sub">Selected month, or all months when none is selected.</p><div id="c-category"></div></div>
+      <div class="panel"><h3>Forecast variance at completion by program</h3><p class="sub">Negative = forecast overrun.</p><div id="c-vac"></div></div>
+    </div>
+  </section>
+
+  <section id="page-schedule" data-page="schedule" hidden>
+    <div class="pagehead"><div><h2>Schedule and milestones</h2><p>Milestone delivery against plan. On time = completed within 7 days of the planned date.</p></div><div class="asof" data-asof></div></div>
+    <div class="cards" data-cards="Milestones Due,Milestones On Time,Milestone On-Time %,Average Slip (days),SPI"></div>
+    <div class="grid g-1-2">
+      <div class="panel"><h3>Average milestone slip by portfolio</h3><p class="sub">Days late, completed milestones. Click a bar to filter.</p><div id="c-slip"></div></div>
+      <div class="panel"><h3>Milestone register</h3><p class="sub">Largest slip first.</p><div id="t-milestones"></div></div>
+    </div>
+  </section>
+
+  <section id="page-risks" data-page="risks" hidden>
+    <div class="pagehead"><div><h2>Risks and resources</h2><p>Open risks scored probability × impact (1 to 25; 15 or more is high), and planned against actual staffing.</p></div><div class="asof" data-asof></div></div>
+    <div class="cards" data-cards="Open Risks,High Risks,Risk Exposure,Planned FTE,Utilization %"></div>
+    <div class="grid g-1-2">
+      <div class="panel"><h3>Open risks by category</h3><p class="sub">Risks not yet closed.</p><div id="c-riskcat"></div></div>
+      <div class="panel"><h3>Planned against actual FTE by role</h3><p class="sub">Full-time equivalent staff across projects.</p><div id="c-fte"></div></div>
+    </div>
+    <div class="grid"><div class="panel"><h3>Risk register</h3><p class="sub">Highest score first.</p><div id="t-risks"></div></div></div>
+  </section>
+
+  <div class="note"><strong>About this demo.</strong> The original report is a Power BI project (PBIP) that opens in the free Power BI Desktop. This page reads the same synthetic CSV data and re-implements the DAX measures in JavaScript; an automated test checks its headline numbers against an independent Python calculation and the values verified in Power BI Desktop. One deliberate difference: monthly trend charts keep the full history and highlight the selected month, instead of showing only that month. All names, figures and projects are fictional.</div>
+</main>
+<footer class="wrap">Independent portfolio project by Sunitha Patna · synthetic data · <a href="https://github.com/Sunithapatna/enterprise-project-portfolio-dashboard">source and documentation</a> · <a href="../data-quality/">data quality report</a></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

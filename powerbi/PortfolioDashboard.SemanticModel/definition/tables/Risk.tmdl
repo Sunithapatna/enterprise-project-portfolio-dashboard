@@ -1,0 +1,94 @@
+table Risk
+	lineageTag: e159444a-067d-5282-aa73-9ce39379fb4c
+
+	column risk_id
+		dataType: string
+		lineageTag: 2797e012-8440-5002-b05c-c2aaf4daa7c2
+		summarizeBy: none
+		sourceColumn: risk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3e1120ff-9b28-585d-868a-e4735aa10f9d
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 0ff89b93-533f-5943-8cc2-a71225a33ef0
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column probability
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b0b9c2b-7df6-5e8d-a714-63e737d65a34
+		summarizeBy: none
+		sourceColumn: probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column impact
+		dataType: int64
+		formatString: 0
+		lineageTag: b8631bf9-26a0-5911-88f5-7ab64b80bb4a
+		summarizeBy: none
+		sourceColumn: impact
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: c559004f-4090-58fe-8548-3a0e4069e190
+		summarizeBy: none
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column raised_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f270eacf-8fc8-5224-b5e3-a4704af97f1f
+		summarizeBy: none
+		sourceColumn: raised_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: eb593748-60c4-5e29-9933-ce833848b8d2
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column owner
+		dataType: string
+		lineageTag: 157cba7c-ef26-5e1e-9c95-4cfac50b9e0a
+		summarizeBy: none
+		sourceColumn: owner
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Risk = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "fact_risk.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"risk_id", type text}, {"project_key", Int64.Type}, {"category", type text}, {"probability", Int64.Type}, {"impact", Int64.Type}, {"risk_score", Int64.Type}, {"raised_date", type date}, {"status", type text}, {"owner", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,41 @@
+project_key,project_id,project_name,program_key,sponsor_department_key,project_manager,sponsor,methodology,priority,strategic_objective,planned_start,planned_finish,budget_at_completion,lifecycle_stage,is_cancelled
+1,PRJ-001,Connected Data Hub,4,5,Jordan Chen,Parker Chen,Agile,Medium,Modernize technology,2026-06-08,2027-02-28,1200000,Execution,0
+2,PRJ-002,Modern Service Desk,7,4,Jordan Singh,Parker Chen,Waterfall,High,Improve client experience,2025-10-14,2026-10-31,3500000,Execution,0
+3,PRJ-003,Modern Document Portal,9,2,Hayden Clarke,Quinn Silva,Agile,Medium,Modernize technology,2025-08-08,2027-04-30,600000,Execution,0
+4,PRJ-004,Modern Forecasting,5,6,Hayden Clarke,Quinn Tremblay,Hybrid,High,Enable data-driven decisions,2025-06-25,2026-06-30,2500000,Closed,0
+5,PRJ-005,Secure Payments,4,4,Jordan Singh,Quinn Silva,Agile,High,Modernize technology,2026-03-03,2027-09-30,3500000,Execution,0
+6,PRJ-006,Secure Data Hub,7,4,Emerson Clarke,Quinn Haddad,Hybrid,Critical,Modernize technology,2025-12-10,2027-02-28,3500000,Execution,0
+7,PRJ-007,Automated Payments,4,3,Hayden Clarke,Quinn Tremblay,Agile,Critical,Enable data-driven decisions,2025-08-12,2026-07-31,1800000,Closed,0
+8,PRJ-008,Automated Onboarding,10,2,Avery Fortin,Quinn Tremblay,Agile,Critical,Strengthen compliance,2026-06-12,2027-11-30,2500000,Planning,0
+9,PRJ-009,Unified Payments,1,5,Casey Silva,Riley Chen,Agile,Critical,Reduce operating cost,2025-12-21,2027-03-31,1200000,Execution,0
+10,PRJ-010,Connected Scheduling,3,5,Emerson Kowalski,Quinn Silva,Waterfall,High,Modernize technology,2025-10-23,2027-01-31,2500000,Execution,0
+11,PRJ-011,Integrated Data Hub,6,2,Jordan Singh,Quinn Tremblay,Waterfall,Medium,Strengthen compliance,2026-05-13,2027-11-30,250000,Planning,0
+12,PRJ-012,Smart Data Hub,8,3,Avery Fortin,Morgan Kowalski,Waterfall,Medium,Modernize technology,2026-04-26,2027-10-31,600000,Planning,0
+13,PRJ-013,Secure Document Portal,4,6,Emerson Singh,Quinn Tremblay,Agile,Critical,Enable data-driven decisions,2025-11-15,2026-08-31,3500000,Closed,0
+14,PRJ-014,Smart Reporting,3,4,Emerson Haddad,Rowan Nguyen,Hybrid,Medium,Strengthen compliance,2026-01-05,2027-08-31,2500000,Execution,0
+15,PRJ-015,Next-Gen Case Management,1,3,Emerson Clarke,Quinn Haddad,Agile,Low,Modernize technology,2026-05-08,2027-03-31,850000,Execution,0
+16,PRJ-016,Modern Onboarding,4,6,Emerson Singh,Morgan Okafor,Hybrid,Medium,Strengthen compliance,2026-05-01,2027-09-30,250000,Planning,0
+17,PRJ-017,Connected Case Management,7,1,Casey Chen,Quinn Haddad,Hybrid,Medium,Strengthen compliance,2025-12-07,2026-10-31,3500000,Cancelled,1
+18,PRJ-018,Secure Forecasting,2,2,Hayden Nguyen,Quinn Silva,Hybrid,High,Modernize technology,2025-04-27,2026-09-30,1800000,Closed,0
+19,PRJ-019,Smart Document Portal,8,3,Hayden Clarke,Morgan Okafor,Agile,Medium,Reduce operating cost,2026-04-03,2027-08-31,400000,Execution,0
+20,PRJ-020,Connected Document Portal,7,2,Jordan Chen,Parker Chen,Hybrid,High,Reduce operating cost,2026-06-11,2026-12-31,400000,Execution,0
+21,PRJ-021,Automated Scheduling,7,5,Casey Chen,Parker Chen,Waterfall,High,Reduce operating cost,2025-10-01,2026-06-30,1200000,Closed,0
+22,PRJ-022,Secure Scheduling,3,6,Emerson Singh,Rowan Nguyen,Waterfall,Medium,Enable data-driven decisions,2026-05-15,2027-05-31,600000,Execution,0
+23,PRJ-023,Unified Document Portal,3,2,Emerson Singh,Parker Chen,Agile,Critical,Modernize technology,2025-08-25,2027-03-31,850000,Execution,0
+24,PRJ-024,Secure Identity,8,6,Jordan Singh,Quinn Tremblay,Waterfall,Critical,Improve client experience,2025-07-15,2026-02-28,2500000,Closed,0
+25,PRJ-025,Unified Reporting,8,6,Jordan Martin,Quinn Tremblay,Hybrid,High,Strengthen compliance,2025-04-09,2025-11-30,1200000,Closed,0
+26,PRJ-026,Modern Scheduling,5,1,Avery Fortin,Morgan Kowalski,Agile,Critical,Reduce operating cost,2026-03-06,2026-10-31,1200000,Closed,0
+27,PRJ-027,Unified Identity,8,4,Casey Silva,Quinn Haddad,Hybrid,Low,Enable data-driven decisions,2025-06-15,2026-11-30,1200000,Execution,0
+28,PRJ-028,Automated Service Desk,4,3,Jordan Singh,Quinn Tremblay,Hybrid,High,Modernize technology,2026-01-27,2027-03-31,250000,Execution,0
+29,PRJ-029,Integrated Onboarding,9,5,Avery Fortin,Quinn Silva,Agile,High,Reduce operating cost,2025-07-02,2026-02-28,2500000,Closed,0
+30,PRJ-030,Connected Onboarding,4,1,Hayden Nguyen,Quinn Haddad,Waterfall,High,Reduce operating cost,2026-05-21,2026-12-31,600000,Execution,0
+31,PRJ-031,Automated Reporting,1,3,Emerson Clarke,Quinn Tremblay,Waterfall,Low,Strengthen compliance,2025-08-13,2026-12-31,3500000,Execution,0
+32,PRJ-032,Unified Data Hub,10,5,Hayden Nguyen,Parker Chen,Agile,High,Strengthen compliance,2026-01-05,2027-06-30,2500000,Execution,0
+33,PRJ-033,Connected Reporting,9,1,Emerson Kowalski,Quinn Silva,Agile,High,Strengthen compliance,2025-05-30,2025-11-30,600000,Cancelled,1
+34,PRJ-034,Integrated Scheduling,10,2,Emerson Kowalski,Morgan Okafor,Agile,High,Improve client experience,2026-06-25,2027-08-31,1800000,Planning,0
+35,PRJ-035,Next-Gen Forecasting,10,4,Casey Chen,Morgan Okafor,Waterfall,High,Improve client experience,2025-06-05,2026-08-31,400000,Closed,0
+36,PRJ-036,Modern Reporting,3,1,Casey Silva,Quinn Tremblay,Hybrid,Medium,Improve client experience,2025-11-25,2026-07-31,600000,Closed,0
+37,PRJ-037,Secure Service Desk,1,5,Emerson Haddad,Morgan Okafor,Agile,High,Improve client experience,2025-10-20,2027-05-31,600000,Execution,0
+38,PRJ-038,Connected Identity,7,6,Jordan Singh,Riley Chen,Waterfall,High,Improve client experience,2025-08-31,2027-03-31,400000,Execution,0
+39,PRJ-039,Integrated Identity,3,1,Emerson Singh,Rowan Nguyen,Agile,High,Enable data-driven decisions,2026-01-03,2027-03-31,2500000,Execution,0
+40,PRJ-040,Integrated Payments,10,6,Emerson Haddad,Rowan Nguyen,Agile,Critical,Reduce operating cost,2025-12-25,2027-07-31,250000,Execution,0

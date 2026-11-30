@@ -1,0 +1,63 @@
+# Data quality gate for the portfolio dashboard's synthetic data, run with the
+# Automated Data Quality & Reconciliation Framework (github.com/Sunithapatna/automated-data-quality-framework).
+suite:
+  name: portfolio_dashboard_data
+  description: Validates the star-schema CSV files before they are loaded into the Power BI model.
+  dialect: duckdb
+  exception_sample_size: 25
+
+scoring:
+  weights: {critical: 5, high: 3, medium: 2, low: 1}
+
+datasets:
+  project:    {path: ../data/dim_project.csv, layer: target, key: project_id}
+  program:    {path: ../data/dim_program.csv, layer: target, key: program_key}
+  portfolio:  {path: ../data/dim_portfolio.csv, layer: target, key: portfolio_key}
+  department: {path: ../data/dim_department.csv, layer: target, key: department_key}
+  date:       {path: ../data/dim_date.csv, layer: target, key: date}
+  snapshot:   {path: ../data/fact_project_snapshot.csv, layer: target}
+  budget:     {path: ../data/fact_budget.csv, layer: target}
+  milestone:  {path: ../data/fact_milestone.csv, layer: target, key: milestone_id}
+  risk:       {path: ../data/fact_risk.csv, layer: target, key: risk_id}
+  allocation: {path: ../data/fact_resource_allocation.csv, layer: target}
+
+checks:
+  - {id: PQ-UNQ-001, name: Project id is unique, type: unique, dimension: uniqueness, severity: critical, dataset: project, keys: [project_id]}
+  - {id: PQ-UNQ-002, name: One snapshot per project per month, type: unique, dimension: uniqueness, severity: critical, dataset: snapshot, keys: [project_key, snapshot_date]}
+  - {id: PQ-UNQ-003, name: Date key is unique, type: unique, dimension: uniqueness, severity: critical, dataset: date, keys: [date]}
+  - {id: PQ-NUL-001, name: Project mandatory fields populated, type: not_null, dimension: completeness, severity: high, dataset: project,
+     columns: [project_id, project_name, program_key, project_manager, planned_start, planned_finish, budget_at_completion]}
+  - {id: PQ-TYP-001, name: Budget at completion is numeric, type: data_type, dimension: validity, severity: high, dataset: project, column: budget_at_completion, expected_type: "DECIMAL(18,2)"}
+  - {id: PQ-REF-001, name: Every project belongs to a program, type: referential_integrity, dimension: integrity, severity: critical,
+     child: project, child_key: program_key, parent: program, parent_key: program_key}
+  - {id: PQ-REF-002, name: Every program belongs to a portfolio, type: referential_integrity, dimension: integrity, severity: critical,
+     child: program, child_key: portfolio_key, parent: portfolio, parent_key: portfolio_key}
+  - {id: PQ-REF-003, name: Snapshots reference a known project, type: referential_integrity, dimension: integrity, severity: critical,
+     child: snapshot, child_key: project_key, parent: project, parent_key: project_key}
+  - {id: PQ-REF-004, name: Snapshot dates exist in the date table, type: referential_integrity, dimension: integrity, severity: critical,
+     child: snapshot, child_key: snapshot_date, parent: date, parent_key: date}
+  - {id: PQ-REF-005, name: Budget lines reference a known project, type: referential_integrity, dimension: integrity, severity: critical,
+     child: budget, child_key: project_key, parent: project, parent_key: project_key}
+  - {id: PQ-REF-006, name: Budget months exist in the date table, type: referential_integrity, dimension: integrity, severity: critical,
+     child: budget, child_key: month_end, parent: date, parent_key: date}
+  - {id: PQ-REF-007, name: Milestones reference a known project, type: referential_integrity, dimension: integrity, severity: high,
+     child: milestone, child_key: project_key, parent: project, parent_key: project_key}
+  - {id: PQ-REF-008, name: Risks reference a known project, type: referential_integrity, dimension: integrity, severity: high,
+     child: risk, child_key: project_key, parent: project, parent_key: project_key}
+  - {id: PQ-REF-009, name: Sponsor department exists, type: referential_integrity, dimension: integrity, severity: medium,
+     child: project, child_key: sponsor_department_key, parent: department, parent_key: department_key}
+  - {id: PQ-VAL-001, name: Overall RAG uses approved values, type: accepted_values, dimension: validity, severity: high, dataset: snapshot, column: overall_rag, values: [Red, Amber, Green]}
+  - {id: PQ-VAL-002, name: Lifecycle stage uses approved values, type: accepted_values, dimension: validity, severity: medium, dataset: project, column: lifecycle_stage,
+     values: [Initiation, Planning, Execution, Closed, Cancelled]}
+  - {id: PQ-BR-001, name: Percent complete is between 0 and 1, type: business_rule, dimension: validity, severity: high, dataset: snapshot,
+     condition: "TRY_CAST(percent_complete AS DOUBLE) BETWEEN 0 AND 1"}
+  - {id: PQ-BR-002, name: Planned finish is after planned start, type: business_rule, dimension: consistency, severity: high, dataset: project,
+     condition: "TRY_CAST(planned_finish AS DATE) > TRY_CAST(planned_start AS DATE)"}
+  - {id: PQ-BR-003, name: Risk score equals probability times impact, type: business_rule, dimension: accuracy, severity: medium, dataset: risk,
+     condition: "TRY_CAST(risk_score AS INTEGER) = TRY_CAST(probability AS INTEGER) * TRY_CAST(impact AS INTEGER)"}
+  - {id: PQ-BR-004, name: Earned value never exceeds budget at completion, type: business_rule, dimension: consistency, severity: high, dataset: snapshot,
+     condition: "TRY_CAST(earned_value AS DOUBLE) <= (SELECT MAX(TRY_CAST(budget_at_completion AS DOUBLE)) FROM project p WHERE p.project_key = snapshot.project_key) + 0.01"}
+  - {id: PQ-BR-005, name: Completed milestones have an actual date, type: business_rule, dimension: completeness, severity: medium, dataset: milestone,
+     where: "status = 'Complete'", condition: "actual_date IS NOT NULL AND TRIM(actual_date) <> ''"}
+  - {id: PQ-BR-006, name: No snapshot is dated after the reporting date, type: business_rule, dimension: consistency, severity: critical, dataset: snapshot,
+     condition: "TRY_CAST(snapshot_date AS DATE) <= DATE '2026-10-31'"}

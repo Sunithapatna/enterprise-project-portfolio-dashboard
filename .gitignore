@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Power BI Desktop local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Data quality run output
+results/
+dq_history.duckdb
+
+# Node (demo check)
+node_modules/
+package-lock.json
+
+.DS_Store
+Thumbs.db

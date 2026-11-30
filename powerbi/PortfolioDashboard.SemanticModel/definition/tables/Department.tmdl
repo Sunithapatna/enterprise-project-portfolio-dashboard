@@ -1,0 +1,34 @@
+table Department
+	lineageTag: cb3dca38-f6ed-557f-8269-bf2bf3ef905e
+
+	column department_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: a70e5797-af1c-54b9-af1f-0375261187a8
+		summarizeBy: none
+		sourceColumn: department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: 5c8f30a4-c5e4-578d-a9fa-16cafd4db4ad
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Department = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "dim_department.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"department_key", Int64.Type}, {"department_name", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

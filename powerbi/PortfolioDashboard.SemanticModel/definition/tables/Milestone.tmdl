@@ -1,0 +1,86 @@
+table Milestone
+	lineageTag: 1310aedc-8d36-5629-8e75-bc658502a271
+
+	column milestone_id
+		dataType: string
+		lineageTag: 1c888e18-4f07-5cfc-ae24-b9645a009996
+		summarizeBy: none
+		sourceColumn: milestone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 4b623c3f-4bf2-56cd-8d02-631dfb94ba37
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column milestone_name
+		dataType: string
+		lineageTag: 1255db6b-62c9-5281-8abf-1a88d8b8bcd0
+		summarizeBy: none
+		sourceColumn: milestone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0690b942-6238-5dc7-9615-eca01993f9fc
+		summarizeBy: none
+		sourceColumn: planned_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6f5106d7-8292-5a31-bf85-c7fb39723786
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1f16f7ff-f26e-508e-8e57-226328ef4a83
+		summarizeBy: none
+		sourceColumn: actual_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column slip_days
+		dataType: int64
+		formatString: 0
+		lineageTag: f03714e3-e12d-5829-b3be-81a0f49eed2e
+		summarizeBy: none
+		sourceColumn: slip_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 8b97c490-8e4f-5464-9bdd-3b827ed0b9d8
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Milestone = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "fact_milestone.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"milestone_id", type text}, {"project_key", Int64.Type}, {"milestone_name", type text}, {"planned_date", type date}, {"forecast_date", type date}, {"actual_date", type date}, {"slip_days", Int64.Type}, {"status", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

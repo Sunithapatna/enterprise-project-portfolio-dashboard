@@ -1,0 +1,61 @@
+table Budget
+	lineageTag: c60af99e-0265-58ed-afbb-e27aabc61d67
+
+	column month_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 14b67898-4191-5b2e-91c5-e3acfac6e34e
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 46d752b9-e0ba-5a2a-9fca-5b174205ce6c
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_category
+		dataType: string
+		lineageTag: c1caa6dd-4a87-513d-a932-bcd3a375f1f2
+		summarizeBy: none
+		sourceColumn: cost_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_amount
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 7998f5ad-062c-5c84-86c7-116ef77b2fd7
+		summarizeBy: sum
+		sourceColumn: budget_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_amount
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 3237bfb0-0608-53cf-9eb1-bf0d2ad230fe
+		summarizeBy: sum
+		sourceColumn: actual_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Budget = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "fact_budget.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"month_end", type date}, {"project_key", Int64.Type}, {"cost_category", type text}, {"budget_amount", type number}, {"actual_amount", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,146 @@
+table Project
+	lineageTag: abe9666d-de62-5e7f-8e29-fabfb3f6826c
+
+	column project_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 638a11fd-c700-58f3-a282-af7a1538f88d
+		summarizeBy: none
+		sourceColumn: project_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_id
+		dataType: string
+		lineageTag: 49dcf1f8-d538-5915-bf5a-19e31bff15b1
+		summarizeBy: none
+		sourceColumn: project_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 3b3af28e-c9f9-522e-96e3-d9b2cd29bef4
+		summarizeBy: none
+		sourceColumn: project_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column program_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5820d186-9a74-54b8-925d-fd085b7f6cc1
+		summarizeBy: none
+		sourceColumn: program_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sponsor_department_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 18fb3766-3bbf-5dc3-8be9-92a7f54d4e17
+		summarizeBy: none
+		sourceColumn: sponsor_department_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_manager
+		dataType: string
+		lineageTag: 0d09af69-0b28-56cc-9e6e-e770960b9e60
+		summarizeBy: none
+		sourceColumn: project_manager
+
+		annotation SummarizationSetBy = Automatic
+
+	column sponsor
+		dataType: string
+		lineageTag: 174a73c6-f08e-5c30-a8e5-b2e9d2822e5d
+		summarizeBy: none
+		sourceColumn: sponsor
+
+		annotation SummarizationSetBy = Automatic
+
+	column methodology
+		dataType: string
+		lineageTag: b38c5eb6-f495-5169-9804-3c45a1c50885
+		summarizeBy: none
+		sourceColumn: methodology
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: 63797455-2e8b-5e4b-816e-1bb2cfd9e44b
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column strategic_objective
+		dataType: string
+		lineageTag: 34c17dfe-0e01-51da-9bd6-1031eaa0ba0b
+		summarizeBy: none
+		sourceColumn: strategic_objective
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7e3b4296-e4d5-5048-b17a-41346f2baa73
+		summarizeBy: none
+		sourceColumn: planned_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_finish
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9b41c9e7-e89a-54e4-a6d9-c61d6f164a57
+		summarizeBy: none
+		sourceColumn: planned_finish
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_at_completion
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c89cf39c-24ab-5e61-b4df-49b33bc56dfc
+		summarizeBy: sum
+		sourceColumn: budget_at_completion
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifecycle_stage
+		dataType: string
+		lineageTag: 668f35a9-0e42-5868-ad5d-191ce8655d07
+		summarizeBy: none
+		sourceColumn: lifecycle_stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cancelled
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ec96218-40cb-50be-9223-d54db8c49888
+		summarizeBy: none
+		sourceColumn: is_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Project = m
+		mode: import
+		source =
+				let
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Csv.Document(File.Contents(Folder & "dim_project.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlanksAsNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+				    Typed = Table.TransformColumnTypes(BlanksAsNull, {{"project_key", Int64.Type}, {"project_id", type text}, {"project_name", type text}, {"program_key", Int64.Type}, {"sponsor_department_key", Int64.Type}, {"project_manager", type text}, {"sponsor", type text}, {"methodology", type text}, {"priority", type text}, {"strategic_objective", type text}, {"planned_start", type date}, {"planned_finish", type date}, {"budget_at_completion", type number}, {"lifecycle_stage", type text}, {"is_cancelled", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

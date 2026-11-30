@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, rebuild and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check scripts tests
+      - name: Regenerate data, Power BI project and docs, and confirm nothing changed
+        run: |
+          python scripts/generate_data.py
+          python scripts/build_pbip.py
+          python scripts/build_docs.py
+          git status --porcelain
+          git diff --exit-code -- data powerbi model docs/dax_measures.md docs/power_query.md
+      - name: Tests (data, report definition, measures)
+        run: pytest -v
+
+  pbip-schema:
+    name: Validate report JSON against Microsoft schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "jsonschema>=4.18,<5" "referencing>=0.30"
+      - name: Fetch Microsoft's published Fabric / Power BI JSON schemas
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/json-schemas.git ../json-schemas
+          git -C ../json-schemas sparse-checkout set fabric/item/report fabric/item/semanticModel fabric/pbip
+      - run: python scripts/validate_pbip.py ../json-schemas/fabric powerbi
+
+  data-quality:
+    name: Data quality gate (Automated Data Quality Framework)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the framework from its public repository (pinned commit)
+        run: pip install "dqf @ git+https://github.com/Sunithapatna/automated-data-quality-framework@fc9deb025923deaa79f0493914e1404be05a8421"
+      - name: Run 22 checks; fail the build below a score of 100
+        run: dqf run --config quality/portfolio_data_quality.yaml --label "CI gate" --output results --fail-under 100
+      - name: Upload the data quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-quality-report
+          path: results/latest/
