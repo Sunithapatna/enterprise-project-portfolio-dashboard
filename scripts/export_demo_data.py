@@ -5,12 +5,15 @@ The demo loads this one file and computes every measure in the browser, so it ne
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT = ROOT / "docs" / "demo" / "data.js"
+PAGE = ROOT / "docs" / "demo" / "index.html"
 
 # file -> columns to keep (in order); rows are exported as arrays to keep the file small
 KEEP = {
@@ -47,6 +50,22 @@ def main():
           "window.EPPD_DATA = " + json.dumps(out, separators=(",", ":")) + ";\n")
     OUT.write_text(js, encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
+    stamp_versions()
+
+
+def stamp_versions():
+    """Give data.js and demo.js content-hash query strings in index.html.
+
+    A browser or CDN can then never combine a cached copy of one file with a newer copy of another,
+    because any change to a file changes the URL the page asks for.
+    """
+    html = PAGE.read_text(encoding="utf-8")
+    for name in ("data.js", "demo.js"):
+        digest = hashlib.sha256((PAGE.parent / name).read_bytes()).hexdigest()[:12]
+        html, n = re.subn(rf'<script src="{re.escape(name)}(\?v=[0-9a-f]+)?"></script>', f'<script src="{name}?v={digest}"></script>', html)
+        if n != 1:
+            raise SystemExit(f"index.html must load {name} exactly once")
+    PAGE.write_text(html, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

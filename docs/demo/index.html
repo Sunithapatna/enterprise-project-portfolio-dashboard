@@ -80,6 +80,7 @@ tfoot td{font-weight:650;position:sticky;bottom:0;background:var(--surface);bord
 .note strong{color:var(--text)}
 footer{color:var(--muted);font-size:13px;padding:10px 0 34px}
 [hidden]{display:none!important}
+.loadstatus{margin:14px 0;padding:12px 14px;border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:10px;background:var(--surface)}
 @media (max-width:980px){.cards{grid-template-columns:repeat(3,1fr)}.g-1-2{grid-template-columns:1fr}}
 @media (max-width:620px){.cards{grid-template-columns:repeat(2,1fr)}.card .v{font-size:22px}h1{font-size:22px}.bar{position:static}select{min-width:140px}.wrap{padding:0 16px}}
 </style>
@@ -102,6 +103,8 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 34px}
   </div>
 </header>
 <main class="wrap">
+  <div id="load-status" class="loadstatus" role="status" hidden></div>
+  <noscript><div class="loadstatus">This interactive demo needs JavaScript. Screenshots of every page are in the <a href="https://github.com/Sunithapatna/enterprise-project-portfolio-dashboard">repository</a>.</div></noscript>
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Report pages">
       <button class="tab" role="tab" data-page="overview" aria-selected="true">Overview</button>
@@ -159,7 +162,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 34px}
 </main>
 <footer class="wrap">Independent portfolio project by Sunitha Patna · synthetic data · <a href="https://github.com/Sunithapatna/enterprise-project-portfolio-dashboard">source and documentation</a> · <a href="../data-quality/">data quality report</a></footer>
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="data.js"></script>
-<script src="demo.js"></script>
+<script src="data.js?v=246777671c0d"></script>
+<script src="demo.js?v=eb30857052a8"></script>
 </body>
 </html>

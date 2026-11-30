@@ -4,8 +4,48 @@
 (function () {
   "use strict";
 
+  // ------------------------------------------------------------ rounding policy (shared with the Python reference and docs)
+  // Ratios are rounded to 2 decimals, half away from zero, BEFORE they are displayed or labelled, so a card never shows
+  // "1.00" next to "behind schedule". Blank or non-finite values (for example division by zero) are "not available".
+  const round2 = (v) => (v == null || !Number.isFinite(v) ? null : (Math.sign(v) * Math.round((Math.abs(v) + Number.EPSILON) * 100)) / 100 || 0);
+  const label3 = (above, equal, below) => (v) => { const x = round2(v); return x == null ? "not available" : x > 1 ? above : x === 1 ? equal : below; };
+  const STATUS = {
+    CPI: label3("under budget", "on budget", "over budget"),
+    SPI: label3("ahead of schedule", "on schedule", "behind schedule"),
+  };
+  window.EPPD = { round2, status: STATUS };
+
+  // ------------------------------------------------------------ loading
+  // data.js is a separate file. If it is missing (for example for a moment while GitHub Pages is deploying) the
+  // page retries with a fresh URL and then shows a visible message, instead of leaving empty charts.
+  const statusEl = document.getElementById("load-status");
+  const dataTag = document.querySelector('script[src^="data.js"]');
+  const version = dataTag && dataTag.getAttribute("src").includes("?") ? dataTag.getAttribute("src").split("?")[1] : "";
+  function showStatus(html) { if (statusEl) { statusEl.innerHTML = html; statusEl.hidden = false; } }
+  function boot(tries) {
+    const d = window.EPPD_DATA;
+    if (d && d.dim_portfolio) {
+      if (statusEl) statusEl.hidden = true;
+      try { start(d); } catch (e) {
+        console.error(e);
+        showStatus('<strong>The report could not be drawn.</strong> Please <a href="">reload the page</a>. If it keeps happening, the <a href="https://github.com/Sunithapatna/enterprise-project-portfolio-dashboard">repository</a> has screenshots of every page.');
+      }
+      return;
+    }
+    if (tries >= 3) {
+      showStatus('<strong>The report data did not load.</strong> Check your connection and <a href="">reload the page</a>.');
+      return;
+    }
+    showStatus("Loading report data…");
+    const s = document.createElement("script");
+    s.src = "data.js?" + (version ? version + "&" : "") + "retry=" + (tries + 1) + "-" + Date.now();
+    s.onload = () => boot(tries + 1);
+    s.onerror = () => setTimeout(() => boot(tries + 1), 600 * (tries + 1));
+    document.head.appendChild(s);
+  }
+
+  function start(raw) {
   // ------------------------------------------------------------ data
-  const raw = window.EPPD_DATA;
   const rows = (name) => raw[name].rows.map((r) => Object.fromEntries(raw[name].cols.map((c, i) => [c, r[i]])));
   const portfolios = rows("dim_portfolio");
   const programs = rows("dim_program");
@@ -92,7 +132,7 @@
       "Planned FTE": pf, "Utilization %": div(af, pf),
     };
   }
-  window.EPPD = { compute };
+  window.EPPD.compute = compute;
 
   // ------------------------------------------------------------ formatting
   const money = (v) => {
@@ -103,7 +143,7 @@
   };
   const moneyFull = (v) => (v == null ? "–" : (v < 0 ? "($" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US") + (v < 0 ? ")" : ""));
   const pct = (v) => (v == null ? "–" : (v * 100).toFixed(1) + "%");
-  const r2 = (v) => (v == null ? "–" : v.toFixed(2));
+  const r2 = (v) => { const x = round2(v); return x == null ? "–" : x.toFixed(2); };
   const FMT = {
     "Active Projects": String, "Budget at Completion": money, CPI: r2, SPI: r2, "% Projects Red": pct,
     "Budget Amount": money, "Actual Spend": money, "Budget Variance %": pct, "Estimate at Completion": money, "Variance at Completion": money,
@@ -111,8 +151,8 @@
     "Open Risks": String, "High Risks": String, "Risk Exposure": String, "Planned FTE": (v) => v.toFixed(1), "Utilization %": pct,
   };
   const HINT = {
-    CPI: (v) => (v == null ? "" : v >= 1 ? "on or under budget" : "over budget for work done"),
-    SPI: (v) => (v == null ? "" : v >= 1 ? "on or ahead of schedule" : "behind schedule"),
+    CPI: STATUS.CPI,
+    SPI: STATUS.SPI,
     "Budget Variance %": (v) => (v == null ? "" : v < 0 ? "spent more than phased budget" : "spent less than phased budget"),
     "Variance at Completion": (v) => (v < 0 ? "forecast overrun" : "forecast underrun"),
     "Budget at Completion": (v) => moneyFull(v),
@@ -305,7 +345,10 @@
       const hint = HINT[k] ? HINT[k](v[k]) : "";
       return `<div class="card" data-measure="${esc(k)}" data-value="${v[k] ?? ""}"><div class="v">${FMT[k](v[k])}</div><div class="l">${esc(k)}</div>${hint ? `<div class="h">${esc(hint)}</div>` : ""}</div>`;
     }).join("");
-    ({ overview, financials, schedule, risks: risksPage })[state.page](v);
+    try { ({ overview, financials, schedule, risks: risksPage })[state.page](v); } catch (e) {
+      console.error(e);
+      sec.querySelectorAll(".panel > div[id]").forEach((el) => { if (!el.innerHTML) el.innerHTML = '<p class="sub">This visual could not be drawn. Please reload the page.</p>'; });
+    }
   }
 
   const { s1, s2 } = { s1: () => css("--s1"), s2: () => css("--s2") };
@@ -420,6 +463,15 @@
     try { localStorage.setItem("eppd-theme", root.getAttribute("data-theme")); } catch (e) { /* storage unavailable */ }
     render();
   });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  // Re-render when the content width changes (window resize, or a layout that was not ready on first paint).
+  let rt, lastW = 0;
+  const onWidth = (w) => { if (w && Math.abs(w - lastW) > 1) { lastW = w; clearTimeout(rt); rt = setTimeout(render, 120); } };
+  const mainEl = document.querySelector("main");
+  if (window.ResizeObserver && mainEl) new ResizeObserver((es) => onWidth(Math.round(es[0].contentRect.width))).observe(mainEl);
+  else addEventListener("resize", () => onWidth(innerWidth));
   render();
+  lastW = mainEl ? Math.round(mainEl.clientWidth) : 0;
+  }
+
+  boot(0);
 })();
